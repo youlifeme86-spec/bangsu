@@ -27,13 +27,13 @@ export const HEROES = [
 // 스프라이트 한 장: 가로 4동작(대원은 서기, 걷기1, 걷기2, 만세 / 세균은 서기, 출렁, 공격, 어질), 세로 16종. 발끝이 칸 맨 아래 가운데
 export const SZ = 48; const ROW = ['squirrel', 'hedgehog', 'turtle', 'fox', 'bear', 'cat', 'rabbit', 'penguin', 'tiger', 'panda', 'sleepy', 'later', 'someday', 'king', 'clock', 'chick'];
 const GERMS = ['five', 'lazy', 'forgot', 'dunno', 'hungry', 'tired', 'tomorrow', 'video', 'onemore', 'hard']; // 게임마다 두 마리씩 나오는 새 세균. germs.png
-const germs = new Image(); germs.src = new URL('germs.png?v=5', import.meta.url).href;
-const sheet = new Image(); sheet.src = new URL('sprites.png?v=5', import.meta.url).href;
-const heads = new Image(); heads.src = new URL('heads.png?v=5', import.meta.url).href; // 얼굴만. 턱이 칸 맨 아래 가운데
-const mini = new Image(); mini.src = new URL('germs32.png?v=5', import.meta.url).href; // 마당을 돌아다니는 작은 세균
-const tiny = new Image(); tiny.src = new URL('germs24.png?v=5', import.meta.url).href; // 휴대폰에서는 더 작게
-const heads72 = new Image(); heads72.src = new URL('heads72.png?v=5', import.meta.url).href; // 쭉쭉꼬리의 큰 얼굴
-const last = new Image(); last.src = new URL('finale.png?v=5', import.meta.url).href; // 0점 대왕(달리기 둘, 던지기, 어질), 숲속 스승님(서기, 끄덕, 가리키기, 만세), 상(우승컵, 책, 연필, 보물 상자). 72칸
+const germs = new Image(); germs.src = new URL('germs.png?v=6', import.meta.url).href;
+const sheet = new Image(); sheet.src = new URL('sprites.png?v=6', import.meta.url).href;
+const heads = new Image(); heads.src = new URL('heads.png?v=6', import.meta.url).href; // 얼굴만. 턱이 칸 맨 아래 가운데
+const mini = new Image(); mini.src = new URL('germs32.png?v=6', import.meta.url).href; // 마당을 돌아다니는 작은 세균
+const tiny = new Image(); tiny.src = new URL('germs24.png?v=6', import.meta.url).href; // 휴대폰에서는 더 작게
+const heads72 = new Image(); heads72.src = new URL('heads72.png?v=6', import.meta.url).href; // 쭉쭉꼬리의 큰 얼굴
+const last = new Image(); last.src = new URL('finale.png?v=6', import.meta.url).href; // 0점 대왕(달리기 둘, 던지기, 어질), 숲속 스승님(서기, 끄덕, 가리키기, 만세), 상(우승컵, 책, 연필, 보물 상자). 72칸
 export function put(g, id, x, foot, { f = 0, k = 1, flip = false } = {}) { g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(foot)); if (flip) g.scale(-1, 1); const n = GERMS.indexOf(id); g.drawImage(n < 0 ? sheet : germs, f * SZ, (n < 0 ? ROW.indexOf(id) : n) * SZ, SZ, SZ, -SZ * k / 2, -SZ * k, SZ * k, SZ * k); g.restore(); }
 export function putLast(g, row, x, foot, { f = 0, k = 1, flip = false } = {}) { g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(foot)); if (flip) g.scale(-1, 1); g.drawImage(last, f * 72, row * 72, 72, 72, -36 * k, -72 * k, 72 * k, 72 * k); g.restore(); }
 // 마당의 세균은 늘 화가 나 있다. mad 1: 치켜뜬 눈썹과 화난 표시, 2: 쫓아올 때 몸까지 붉어진다
