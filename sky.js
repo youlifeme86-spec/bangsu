@@ -1,6 +1,6 @@
 // 세균팡팡 화면. 하늘은 저마다 자기 기기에서 돌보고, 기록만 방장 기기에 알려 순위표를 함께 본다.
-import { Sky as Sim, ASK_AT, CYCLE, PICK_MS, LASTS, GUARD, THREE, SEEK, SLOW, BUDDY, readSky } from './skysim.js?v=2';
-import { INK, balloon, chick, chute, dotPx, gem, gemIcon, math, plane, plate, put, R, skyBack, word } from './art.js?v=2';
+import { Sky as Sim, ASK_AT, CYCLE, PICK_MS, LASTS, GUARD, THREE, SEEK, SLOW, BUDDY, readSky } from './skysim.js?v=3';
+import { INK, balloon, chick, chute, dotPx, gem, gemIcon, math, plane, plate, put, R, skyBack, word } from './art.js?v=3';
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 const GOT = { 4: '방패', 12: '세 갈래 총알', 13: '따라가는 별', 14: '폭탄', 15: '느려져라', 16: '병아리 짝꿍' };

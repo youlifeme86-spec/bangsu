@@ -1,6 +1,6 @@
 // 폴짝OX 화면: 내 움직임은 바로 보여 주고, 정답과 하트는 방장 기기의 판정을 따른다.
-import { COLS, ROWS, Q_MS, CYCLE, side, slot, readOx } from './oxsim.js?v=2';
-import { dotPx, isle, oxSign, plank, pond, put, R, shadow } from './art.js?v=2';
+import { COLS, ROWS, Q_MS, CYCLE, side, slot, readOx } from './oxsim.js?v=3';
+import { dotPx, isle, oxSign, plank, pond, put, R, shadow } from './art.js?v=3';
 const HOP = 150, DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 한 번 폴짝 뛰는 시간(ms)
 
 export class Ox {
@@ -40,8 +40,8 @@ export class Ox {
 
   layout(VW, VH, T) { // 문제 팻말 아래, 방향패드 위의 빈 곳에 무대를 맞춘다
     if (this.L && this.L.VW === VW && this.L.VH === VH && T - this.L.T < 400) return this.L;
-    const D = dotPx(Math.max(1.15, Math.min(VW, VH) / 330)), touch = document.body.classList.contains('touch'), tall = VH > VW, top = (this.quiz.offsetTop + this.quiz.offsetHeight) / D + 5, right = touch && !tall ? 196 : 14, bottom = (touch && tall ? 196 : touch ? 12 : 20) / D;
-    const free = VW - 14 - right, w = Math.min(free, 980) / D, cw = w / COLS, x0 = (14 + (free - w * D) / 2) / D, room = VH / D - bottom - top, sign = 44, head = 46, ch = Math.max(9, Math.min(30, (room - sign - head - 10) / (ROWS - .5))), spare = Math.max(0, room - sign - head - 10 - ch * (ROWS - .5)) / 2;
+    const D = dotPx(Math.max(1.15, Math.min(VW, VH) / 330)), touch = document.body.classList.contains('touch'), tall = VH > VW, phone = tall && VW <= 760, top = (this.quiz.offsetTop + this.quiz.offsetHeight) / D + 5, right = touch && !tall ? (VH <= 560 ? 158 : 196) : 14, bottom = (touch && phone ? document.getElementById('pad').offsetHeight + 24 : touch && tall ? 196 : touch ? 12 : 20) / D;
+    const free = VW - 14 - right, w = Math.min(free, 980) / D, cw = w / COLS, x0 = (14 + (free - w * D) / 2) / D, room = VH / D - bottom - top, sign = 44, head = 46, ch = Math.max(9, Math.min(phone ? 52 : 30, (room - sign - head - 10) / (ROWS - .5))), spare = Math.max(0, room - sign - head - 10 - ch * (ROWS - .5)) / 2;
     return this.L = { sx: touch && !tall ? 4 : 3, VW, VH, T, D, cw, ch, x0, sy: top + spare + sign, y0: top + spare + sign + head - ch / 2 };
   }
   tag(i, r, x, y) { // 이름표는 글자 그대로 위에 얹는다

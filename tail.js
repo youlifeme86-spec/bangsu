@@ -1,6 +1,6 @@
 // 쭉쭉꼬리 화면: 내 움직임은 바로 보여 주고, 길이와 하트는 방장 기기의 판정을 따른다.
-import { W, SPEED, DASH, FLY, GUARD, BOLT, GHOST, MAG, beads, canDash, clamp, girth, px, reach, readFood, readTail, steer, trim, VALUE } from './tailsim.js?v=2';
-import { COLORS, INK, LAND, dotPx, grass, mk, put, putBig, scarf, fringe, gem, gemIcon, yarn } from './art.js?v=2';
+import { W, SPEED, DASH, FLY, GUARD, BOLT, GHOST, MAG, beads, canDash, clamp, girth, px, reach, readFood, readTail, steer, trim, VALUE } from './tailsim.js?v=3';
+import { COLORS, INK, LAND, dotPx, grass, mk, put, putBig, scarf, fringe, gem, gemIcon, yarn } from './art.js?v=3';
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]], LAG = 200;
 
 export class Tail {
