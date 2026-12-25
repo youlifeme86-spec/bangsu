@@ -1,6 +1,6 @@
 // 구구삐약 화면. 문제마다 마당을 혼자 돌보고, 기록만 방장 기기에 알려 순위표를 함께 본다.
-import { Yard, Q_MS, CYCLE, readBoard } from './chicksim.js?v=3';
-import { chick, coop, disc, dotPx, farm, math, plate, put, putMini, R, ring, shadow } from './art.js?v=3';
+import { Yard, Q_MS, CYCLE, readBoard } from './chicksim.js?v=4';
+import { chick, coop, disc, dotPx, farm, math, plate, put, putMini, R, ring, shadow } from './art.js?v=4';
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 export class Chick {
@@ -40,6 +40,7 @@ export class Chick {
       if (k === 'call') { this.ringAt = T; const c = y.chicks.filter(c => c.on === 'follow'); if (v) for (const q of c.slice(-1)) this.note('삐약!', q.x, q.y - 16, 500); }
       if (k === 'right') { this.cheer = T + 1100; this.burst(h.x, h.y - 40, ['#ffd84f', '#ea5455', '#3f8ff0', '#7cc84a'], 16); }
       if (k === 'save') this.burst(y.homeX(v), -6, ['#ffd84f', '#fffaec'], 3);
+      if (k === 'violet') { this.burst(y.homeX(v), -10, ['#b07cf2', '#e2ccff', '#ffd84f'], 14); this.note('보라 삐약!', y.homeX(v), 14, 1300); }
       if (k === 'wrong' || k === 'rest') this.burst(h.x, h.y - 20, ['#aab8c8', '#fffaec'], 10);
       this.onEvent('ck-' + k, v);
     }
@@ -53,9 +54,9 @@ export class Chick {
     g.imageSmoothingEnabled = false; if (!this.back) { this.back = document.createElement('canvas'); this.back.width = cw; this.back.height = chh; farm(this.back.getContext('2d'), cw, chh, x0, y0, W, H); } g.drawImage(this.back, 0, 0); g.save(); g.translate(x0, y0);
     y.homes.forEach((h, i) => { coop(g, y.homeX(i), 0, i, h.mode, T); if (h.mode < 0 && h.at && now - h.at < 1600) { g.save(); g.beginPath(); g.rect(y.homeX(i) - 30, -70, 60, 70); g.clip(); putMini(g, y.homeX(i), Math.max(0, 14 - (now - h.at) / 12), { kind: (y.k + 4 + i) % 3, small: L.small, f: 2 }); g.restore(); } });
     const h = y.hero, ring_ = T - (this.ringAt ?? -1e9); if (ring_ < 380) ring(g, h.x, h.y - 6, y.reach * (.25 + .75 * ring_ / 380), ring_ < 250 ? '#ffffff' : '#fff1b8');
-    const all = [...y.chicks.map(c => ({ y: c.y, c })), ...(y.open ? y.germs.map(m => ({ y: m.y, m })) : []), { y: h.y + .1, h }].sort((a, b) => a.y - b.y);
-    for (const { c, m } of all) if (c) { if (c.on !== 'in') shadow(g, c.x, c.y, 6); chick(g, c.x, c.y - (c.on === 'follow' && Math.floor(c.t) % 2 ? 1 : 0), Math.floor(c.t) % 2, c.flip); } else if (m) { shadow(g, m.x, m.y, L.small ? 7 : 9); putMini(g, m.x, m.y, { kind: (y.k + 4 + m.i) % 3, small: L.small, f: m.mad ? 2 : Math.floor(T / 260 + m.i) % 2, flip: m.x > h.x }); } else { shadow(g, h.x, h.y, 11); const joy = this.cheer > T, bad = h.dizzy > now || h.rest > now; if (h.rest > now) g.globalAlpha = .55; put(g, this.my.char, h.x + (bad && !h.rest ? Math.sin(T / 30) * 2 : 0), h.y - (joy && Math.floor(T / 130) % 2 ? 5 : 0), { f: joy ? 3 : h.walk ? 1 + Math.floor(T / 130) % 2 : 0, flip: h.dir < 0 }); g.globalAlpha = 1; }
-    const n = y.tail; if (h.rest > now) plate(g, '쉬는 중', h.x, h.y - 54); else if (ring_ < 420) plate(g, '구구!', h.x, h.y - 54); else if (n) plate(g, `${n}마리`, h.x, h.y - 54);
+    const n = y.tail, all = [...y.chicks.map(c => ({ y: c.y, c })), ...(y.open ? y.germs.map(m => ({ y: m.y, m })) : []), { y: h.y + .1, h }].sort((a, b) => a.y - b.y);
+    for (const { c, m } of all) if (c) { if (c.on !== 'in') shadow(g, c.x, c.y, 6); chick(g, c.x, c.y - (c.on === 'follow' && Math.floor(c.t) % 2 ? 1 : 0), Math.floor(c.t) % 2, c.flip, c.violet); } else if (m) { shadow(g, m.x, m.y, L.small ? 7 : 9); putMini(g, m.x, m.y, { kind: (y.k + 4 + m.i) % 3, small: L.small, f: m.mad || Math.floor(T / (n ? 200 : 520) + m.i) % 2 ? 2 : 0, flip: m.x > h.x, mad: n && m.flee <= now ? 2 : 1 }); if (n && m.flee <= now && (Math.floor(T / 700) + m.i * 2) % 5 < 2) plate(g, '크앙!', m.x, m.y - (L.small ? 42 : 52)); } else { shadow(g, h.x, h.y, 11); const joy = this.cheer > T, bad = h.dizzy > now || h.rest > now; if (h.rest > now) g.globalAlpha = .55; put(g, this.my.char, h.x + (bad && !h.rest ? Math.sin(T / 30) * 2 : 0), h.y - (joy && Math.floor(T / 130) % 2 ? 5 : 0), { f: joy ? 3 : h.walk ? 1 + Math.floor(T / 130) % 2 : 0, flip: h.dir < 0 }); g.globalAlpha = 1; }
+    if (h.rest > now) plate(g, '쉬는 중', h.x, h.y - 54); else if (ring_ < 420) plate(g, '구구!', h.x, h.y - 54); else if (n) plate(g, `${n}마리`, h.x, h.y - 54);
     this.help(T, now); this.notes = this.notes.filter(q => T - q.at < q.life); for (const q of this.notes) plate(g, q.t, q.x, q.y - (T - q.at) / 90);
     for (const b of this.bits) { b.t -= dt; b.vy += 170 * dt; b.x += b.vx * dt; b.y += b.vy * dt; const z = b.t > .4 ? 3 : 2; R(g, b.x, b.y, z, z, b.c); } this.bits = this.bits.filter(b => b.t > 0); g.restore();
   }

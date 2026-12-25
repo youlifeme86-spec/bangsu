@@ -135,3 +135,4 @@ form label{display:block;font:calc(var(--p2)*12) var(--big);color:var(--y);margi
 #play[data-ch="2"] #toast{top:auto;bottom:176px}.touch #play[data-ch="2"] #toast{left:12px;bottom:52px;transform:none;width:calc(100vw - 186px);padding:8px 10px;font-size:calc(var(--p2)*12);line-height:1.35;text-align:center;word-break:keep-all}.touch #play[data-ch="2"]>#pad{width:146px;height:146px}}
 @media(max-height:600px) and (orientation:portrait){.touch #play[data-ch="2"]>#pad{width:126px;height:126px}#play[data-ch="2"] #qText{min-height:1.35em}}
 @media(max-height:560px) and (orientation:landscape){#play[data-ch="2"]>#quiz{top:9px}.touch #play[data-ch="2"]>#pad{width:132px;height:132px;right:10px}}
+@media(max-height:560px) and (orientation:landscape){#play[data-ch="3"]>#clock{padding:5px 6px;font-size:calc(var(--p2)*12)}}

@@ -1,20 +1,20 @@
-import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=3';
-import { LocalNet, FirebaseNet } from './net.js?v=3';
-import { Game } from './game.js?v=3';
-import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=3';
-import { Ox } from './ox.js?v=3';
-import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=3';
-import { Chick } from './chick.js?v=3';
-import { TailSim, tailScore } from './tailsim.js?v=3';
-import { Tail } from './tail.js?v=3';
-import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=3';
-import { Sky } from './sky.js?v=3';
-import { RunBoard, RUN_MS, attacks, runScore } from './runsim.js?v=3';
-import { Chase } from './run.js?v=3';
-import { Music } from './music.js?v=3';
-import { OX, PICK, PICK5 } from './quiz.js?v=3';
-import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, ready as artReady } from './art.js?v=3';
-import { firebaseConfig } from './config.js?v=3';
+import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=4';
+import { LocalNet, FirebaseNet } from './net.js?v=4';
+import { Game } from './game.js?v=4';
+import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=4';
+import { Ox } from './ox.js?v=4';
+import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=4';
+import { Chick } from './chick.js?v=4';
+import { TailSim, tailScore } from './tailsim.js?v=4';
+import { Tail } from './tail.js?v=4';
+import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=4';
+import { Sky } from './sky.js?v=4';
+import { RunBoard, RUN_MS, attacks, runScore } from './runsim.js?v=4';
+import { Chase } from './run.js?v=4';
+import { Music } from './music.js?v=4';
+import { OX, PICK, PICK5 } from './quiz.js?v=4';
+import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, ready as artReady } from './art.js?v=4';
+import { firebaseConfig } from './config.js?v=4';
 
 const $ = id => document.getElementById(id), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
 const emu = local && Q.has('emu'), config = emu ? { apiKey: 'x', projectId: 'demo-bangsu', databaseURL: 'https://demo-bangsu-default-rtdb.firebaseio.com' } : firebaseConfig;
@@ -37,8 +37,8 @@ const CHAPTER2 = [['mix', '나중에할게 세균이 O와 X를 뒤섞어 놓았�
   ['oxrow', '세 문제를 이어서 맞힐 때마다 하트를 하나 얻어요. 길게 이을수록 점수도 높아요.', '하는 방법 3. 이어서 맞히기']];
 const CHAPTER3 = [['loose', '좀이따할게 세균이 병아리들을 마당에 풀어 놓고 놀고 있다. 병아리들을 집으로 데려가자!', '챕터 3. 구구삐약'],
   ['ckcall', '병아리 가까이 가서 노란 구구! 단추를 눌러요. 부른 병아리가 졸졸 따라와요.', '하는 방법 1. 구구 부르기'],
-  ['ckhome', '정답이 적힌 집으로 데려가요. 많이 데려갈수록 점수가 높아요.', '하는 방법 2. 정답 집 찾기'],
-  ['ckgerm', '세균에 부딪히면 병아리가 흩어져요. 틀린 집에 가면 하트도 하나 줄어요.', '하는 방법 3. 세균 피하기']];
+  ['ckhome', '정답이 적힌 집으로 데려가요. 반짝이는 보라 삐약은 점수를 훨씬 더 줘요!', '하는 방법 2. 정답 집 찾기'],
+  ['ckgerm', '화난 세균에 부딪히면 병아리가 흩어져요. 틀린 집에 가면 하트도 하나 줄어요.', '하는 방법 3. 세균 피하기']];
 const CHAPTER4 = [['unravel', '세균들이 방학 목도리를 풀어서 풀밭에 흩어 놓았다. 털실을 모아 목도리를 쭉쭉 이어 가자!', '챕터 4. 쭉쭉꼬리'],
   ['tleat', '털실을 모으면 목도리가 길어져요. 반짝이는 황금 털실은 다섯 칸이에요.', '하는 방법 1. 털실 모으기'],
   ['tlhit', '얼굴이 남의 목도리에 닿으면 절반이 풀려요. 상대 앞을 막으면 상대가 풀려요!', '하는 방법 2. 부딪히지 않기'],
@@ -99,6 +99,7 @@ function event(k, v) {
   if (k === 'ck-ask') { beep([660, 0], [880, .09]); drawQuiz(); }
   if (k === 'ck-shut') { beep([440, 0], [330, .1]); drawQuiz(); }
   if (k === 'ck-save') beep([1000 + Math.random() * 500, 0, .05]);
+  if (k === 'ck-violet') { beep([784, 0, .07], [1175, .07, .07], [1568, .14, .25]); toast('보라 삐약! 점수를 더 받았어요'); }
   if (k === 'ck-right') { beep([660, 0], [880, .08], [1100, .16, .25]); toast('정답! 더 데려와요'); drawQuiz(); }
   if (k === 'ck-heart') setTimeout(() => { beep([700, 0], [930, .1]); toast('3번 이어 맞혀서 하트를 얻었다!'); }, 1300);
   if (k === 'ck-wrong') { beep([240, 0, .2], [160, .12, .3]); toast('틀린 집이에요!'); }
@@ -315,7 +316,7 @@ function hostChick(t, now) { // 마당은 저마다 자기 기기에서 돌보�
   for (const p of cast()) if (!sim.ps.some(q => q.uid === p.uid)) { sim.add(p); share(); } // 늦게 온 친구
   for (const p of sim.ps) if (inputs[p.uid]) { const s = inputs[p.uid], k = s.indexOf('|'); if (+s.slice(0, k) === phase.at) sim.take(p, s.slice(k + 1)); }
   if (t - pubAt > 400) put();
-  if (now >= phase.end) finish(sim.ps.map(p => ({ ...p, score: chickScore(p, sim.qs.length), tie: p.n, info: `정답 ${p.ok}개, 병아리 ${p.n}마리, 하트 ${p.hearts}개` })));
+  if (now >= phase.end) finish(sim.ps.map(p => ({ ...p, score: chickScore(p, sim.qs.length), tie: p.n, info: `정답 ${p.ok}개, 병아리 ${p.n}, 보라 ${p.violet}, 하트 ${p.hearts}` })));
 }
 function hostSky(t, now) { // 하늘도 저마다 자기 기기에서 돌본다
   const put = () => { pubAt = t; net.set('st', sim.state(now)); }, share = () => { net.set('roster', { g: phase.at, list: sim.roster(), qs: sim.qs }); put(); };

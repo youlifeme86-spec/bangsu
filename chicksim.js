@@ -9,13 +9,13 @@ export function drawPick(quiz, n = COUNT, rand = Math.random) { // 과목마다 
   const mix = mixer(rand), by = {}; for (const k of mix(quiz.map((_, k) => k))) (by[quiz[k][0]] ??= []).push(k); const piles = mix(Object.values(by)), pick = [];
   for (let k = 0; pick.length < Math.min(n, quiz.length); k++) { const c = piles[k % piles.length].pop(); if (c !== undefined) pick.push(c); } return mix(pick);
 }
-// 1000점 만점: 한 번에 맞힌 문제 500, 구한 병아리 300, 가장 길게 이어 맞힌 수 100, 남은 하트 100
-export const chickScore = (p, n) => Math.round(500 * p.ok / n + 300 * Math.min(1, p.n / (n * GOAL)) + 100 * p.best / n + 100 * Math.min(1, p.hearts / HEART_MAX));
+// 1000점 만점: 한 번에 맞힌 문제 500, 구한 병아리 200, 보라 삐약(문제마다 한 마리) 100, 가장 길게 이어 맞힌 수 100, 남은 하트 100
+export const chickScore = (p, n) => Math.round(500 * p.ok / n + 200 * Math.min(1, p.n / (n * GOAL)) + 100 * Math.min(1, (p.violet || 0) / n) + 100 * p.best / n + 100 * Math.min(1, p.hearts / HEART_MAX));
 
 export class Yard {
   constructor({ quiz, qs, start, buff = '', W = 300, H = 150, rand = Math.random }) {
     Object.assign(this, { quiz, qs, start, buff, W, H, rand, mix: mixer(rand), k: -1, now: start, homes: [], chicks: [], germs: [], ev: [], open: false });
-    this.hearts = HEART + (buff === 'heart' ? 2 : 0); this.feed = buff === 'feed' ? FEED : 0; this.n = this.ok = this.streak = this.best = 0;
+    this.hearts = HEART + (buff === 'heart' ? 2 : 0); this.feed = buff === 'feed' ? FEED : 0; this.n = this.violet = this.ok = this.streak = this.best = 0;
     this.hero = { x: W / 2, y: H * .6, dir: 1, walk: false, dizzy: 0, safe: 0, rest: 0 }; this.calledAt = -1e9; this.bump = 13; this.goal = null; this.fill();
   }
   get s() { return Math.sqrt(this.W * this.H / 45000); }
@@ -23,8 +23,8 @@ export class Yard {
   get tail() { return this.chicks.filter(c => c.on === 'follow').length; }
   homeX(i) { return this.W * (i * 2 + 1) / 6; }
   resize(W, H) { const a = W / this.W, b = H / this.H; if (a === 1 && b === 1) return; for (const o of [this.hero, ...this.chicks, ...this.germs]) { o.x *= a; o.y *= b; if (o.tx !== undefined) { o.tx *= a; o.ty *= b; } } if (this.goal) { this.goal[0] *= a; this.goal[1] *= b; } this.W = W; this.H = H; }
-  save() { return [this.n, this.ok, this.best, this.hearts, this.k, this.streak].join('|'); }
-  load(p) { for (const k of ['n', 'ok', 'best', 'hearts', 'streak']) this[k] = p[k]; } // 새로 고침한 뒤 이어서
+  save() { return [this.n, this.ok, this.best, this.hearts, this.k, this.streak, this.violet].join('|'); }
+  load(p) { for (const k of ['n', 'ok', 'best', 'hearts', 'streak', 'violet']) this[k] = p[k]; } // 새로 고침한 뒤 이어서
 
   spot() { return [14 + this.rand() * (this.W - 28), TOP + 34 + this.rand() * (this.H - TOP - 46)]; }
   hatch(edge) { const [x, y] = this.spot(), side = this.rand() < .5 ? -8 : this.W + 8; this.chicks.push({ x: edge ? side : x, y, tx: x, ty: y, wait: this.rand() * 1500, on: 'free', flip: this.rand() < .5, deaf: 0, t: this.rand() * 9 }); }
@@ -33,7 +33,9 @@ export class Yard {
     this.k = k; this.open = true; this.tried = false; this.right = false; this.res = null; const [, , c] = this.quiz[this.qs[k]], wrong = this.mix(c.slice(1)).slice(0, 2);
     this.homes = this.mix([{ t: c[0], ok: true }, ...wrong.map(t => ({ t, ok: false }))]).map((h, i) => ({ ...h, i, mode: 0, at: 0 }));
     this.scatter(false); const want = 1 + Math.min(2, Math.floor(k * 3 / this.qs.length)), at = [[.08, .9], [.92, .9], [.5, .97]];
-    this.germs = at.slice(0, want).map(([x, y], i) => ({ x: this.W * x, y: this.H * y, i, mad: 0, flee: this.now + 1500, wob: this.rand() * 6 })); this.fill(); this.ev.push(['ask']);
+    this.germs = at.slice(0, want).map(([x, y], i) => ({ x: this.W * x, y: this.H * y, i, mad: 0, flee: this.now + 1500, wob: this.rand() * 6 })); this.fill();
+    if (!this.chicks.some(c => c.violet && c.on !== 'in')) { const h = this.hero, c = this.chicks.filter(c => c.on === 'free').sort((a, b) => Math.hypot(b.x - h.x, b.y - h.y) - Math.hypot(a.x - h.x, a.y - h.y))[0]; if (c) c.violet = true; } // 문제마다 가장 먼 병아리 하나가 보라 삐약이 된다
+    this.ev.push(['ask']);
   }
   close() { this.open = false; this.res = this.homes.find(h => h.ok); this.res.mode = 1; for (const h of this.homes) if (!h.ok && !h.mode) h.mode = -1; if (!this.tried) { this.streak = 0; } this.scatter(false); this.goal = null; this.ev.push(['shut']); }
   scatter(scared = true) { for (const c of this.chicks) if (c.on === 'follow') { c.on = 'free'; c.wait = 0; c.deaf = this.now + (scared ? 900 : 0); if (scared) { const a = this.rand() * 7, r = (45 + this.rand() * 30) * this.s; c.tx = this.inX(c.x + Math.cos(a) * r); c.ty = this.inY(c.y + Math.sin(a) * r); c.run = this.now + 700; } } }
@@ -56,7 +58,7 @@ export class Yard {
     const h = this.hero, tail = this.chicks.filter(c => c.on === 'follow');
     for (const c of this.chicks) {
       const x = c.x, y = c.y; if (c.on === 'follow') { const d = Math.hypot(h.x - c.x, h.y + 4 - c.y); if (d > 17 + Math.sqrt(tail.length) * 3) this.step(c, h.x, h.y + 4, SPEED * 1.12 * s * dt); }
-      else if (c.on === 'in') { const m = this.homes[c.home]; if (!m || this.step(c, this.homeX(c.home), 2, 150 * s * dt)) { c.gone = true; this.n++; this.ev.push(['save', c.home]); } }
+      else if (c.on === 'in') { const m = this.homes[c.home]; if (!m || this.step(c, this.homeX(c.home), 2, 150 * s * dt)) { c.gone = true; this.n++; if (c.violet) { this.violet++; this.ev.push(['violet', c.home]); } this.ev.push(['save', c.home]); } }
       else if (c.wait > 0) c.wait -= dt * 1000; else if (this.step(c, c.tx, c.ty, (c.run > now ? 110 : 26) * s * dt)) { const a = this.rand() * 7, r = 12 + this.rand() * 26; c.tx = this.inX(c.x + Math.cos(a) * r); c.ty = Math.max(TOP + 18, this.inY(c.y + Math.sin(a) * r)); c.wait = 500 + this.rand() * 2200; }
       c.t += Math.hypot(c.x - x, c.y - y) / 5;
     }
@@ -83,10 +85,10 @@ export class Yard {
 // 방장 기기는 친구들이 알려 준 기록만 모아 순위표로 돌려준다
 export class Board {
   constructor(qs, ps = []) { this.qs = qs; this.ps = ps; }
-  add({ uid, name, char, buff }) { let i = 1; while (this.ps.some(p => p.i === i)) i++; this.ps.push({ i, uid, name, char, buff, n: 0, ok: 0, best: 0, hearts: HEART + (buff === 'heart' ? 2 : 0), k: -1, streak: 0 }); }
-  take(p, s) { const v = s.split('|').map(Number), q = this.qs.length; if (v.length !== 6 || v.some(x => !Number.isInteger(x))) return; const [n, ok, best, hearts, k, streak] = v; if (k < p.k || ok > q || best > ok || hearts > HEART_MAX || n < p.n) return; Object.assign(p, { n: Math.min(n, 400), ok, best, hearts: Math.max(0, hearts), k, streak }); }
+  add({ uid, name, char, buff }) { let i = 1; while (this.ps.some(p => p.i === i)) i++; this.ps.push({ i, uid, name, char, buff, n: 0, ok: 0, best: 0, hearts: HEART + (buff === 'heart' ? 2 : 0), k: -1, streak: 0, violet: 0 }); }
+  take(p, s) { const v = s.split('|').map(Number), q = this.qs.length; if (v.length !== 7 || v.some(x => !Number.isInteger(x))) return; const [n, ok, best, hearts, k, streak, violet] = v; if (k < p.k || violet < p.violet || violet > k + 1 || violet > n || ok > q || best > ok || hearts > HEART_MAX || n < p.n) return; Object.assign(p, { n: Math.min(n, 400), ok, best, hearts: Math.max(0, hearts), k, streak, violet }); }
   roster() { return this.ps.map(({ i, uid, name, char, buff }) => ({ i, uid, name, char, buff: buff || '' })); }
-  state(now) { return JSON.stringify({ t: Math.round(now), p: this.ps.map(p => [p.i, p.n, p.ok, p.best, p.hearts, p.k, p.streak]) }); }
+  state(now) { return JSON.stringify({ t: Math.round(now), p: this.ps.map(p => [p.i, p.n, p.ok, p.best, p.hearts, p.k, p.streak, p.violet]) }); }
   static restore(roster, qs, st) { const o = readBoard(st); return new Board(qs, roster.map(r => ({ ...r, ...o.p.find(p => p.i === r.i) }))); }
 }
-export function readBoard(s) { const o = JSON.parse(s); o.p = o.p.map(([i, n, ok, best, hearts, k, streak]) => ({ i, n, ok, best, hearts, k, streak })); return o; }
+export function readBoard(s) { const o = JSON.parse(s); o.p = o.p.map(([i, n, ok, best, hearts, k, streak, violet]) => ({ i, n, ok, best, hearts, k, streak, violet })); return o; }
