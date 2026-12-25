@@ -1,20 +1,20 @@
-import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=1';
-import { LocalNet, FirebaseNet } from './net.js?v=1';
-import { Game } from './game.js?v=1';
-import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=1';
-import { Ox } from './ox.js?v=1';
-import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=1';
-import { Chick } from './chick.js?v=1';
-import { TailSim, tailScore } from './tailsim.js?v=1';
-import { Tail } from './tail.js?v=1';
-import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=1';
-import { Sky } from './sky.js?v=1';
-import { RunBoard, RUN_MS, attacks, runScore } from './runsim.js?v=1';
-import { Chase } from './run.js?v=1';
-import { Music } from './music.js?v=1';
-import { OX, PICK, PICK5 } from './quiz.js?v=1';
-import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, ready as artReady } from './art.js?v=1';
-import { firebaseConfig } from './config.js?v=1';
+import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=2';
+import { LocalNet, FirebaseNet } from './net.js?v=2';
+import { Game } from './game.js?v=2';
+import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=2';
+import { Ox } from './ox.js?v=2';
+import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=2';
+import { Chick } from './chick.js?v=2';
+import { TailSim, tailScore } from './tailsim.js?v=2';
+import { Tail } from './tail.js?v=2';
+import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=2';
+import { Sky } from './sky.js?v=2';
+import { RunBoard, RUN_MS, attacks, runScore } from './runsim.js?v=2';
+import { Chase } from './run.js?v=2';
+import { Music } from './music.js?v=2';
+import { OX, PICK, PICK5 } from './quiz.js?v=2';
+import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, ready as artReady } from './art.js?v=2';
+import { firebaseConfig } from './config.js?v=2';
 
 const $ = id => document.getElementById(id), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
 const emu = local && Q.has('emu'), config = emu ? { apiKey: 'x', projectId: 'demo-bangsu', databaseURL: 'https://demo-bangsu-default-rtdb.firebaseio.com' } : firebaseConfig;
@@ -95,6 +95,7 @@ function event(k, v) {
   if (k === 'shield') { beep([300, 0], [500, .1]); toast(v.shield ? '방패가 막아 줬다! 한 번 남았어요' : '방패가 막아 줬다! 이제 다 썼어요'); }
   if (k === 'rest') { beep([240, 0, .2], [160, .12, .3]); toast('하트를 다 썼어요. 한 문제 쉬고 3개로 다시 시작해요'); }
   if (k === 'ck-call') beep([520, 0, .07], [390, .09, .09], ...(v ? [[1200, .22, .05], [1400, .29, .05]] : []));
+  if (k === 'ck-tip') $('call').classList.toggle('hop', v);
   if (k === 'ck-ask') { beep([660, 0], [880, .09]); drawQuiz(); }
   if (k === 'ck-shut') { beep([440, 0], [330, .1]); drawQuiz(); }
   if (k === 'ck-save') beep([1000 + Math.random() * 500, 0, .05]);

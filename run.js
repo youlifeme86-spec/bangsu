@@ -1,6 +1,6 @@
 // 타다닥런 화면. 처음에는 친구들끼리 겨루고, 마지막에 나타난 0점 대왕을 함께 쫓는다. 발 구르기와 점프는 저마다 자기 기기에서 돌보고, 기록만 방장 기기에 알린다.
-import { Run, kingAt, kingLeft, readRun, ATT_MS, WARN_MS } from './runsim.js?v=1';
-import { buffArt, COLORS, dotPx, pencil, plate, put, putLast, finish, R, runBack, shadow, sizeTo, slip, word } from './art.js?v=1';
+import { Run, kingAt, kingLeft, readRun, ATT_MS, WARN_MS } from './runsim.js?v=2';
+import { buffArt, COLORS, dotPx, pencil, plate, put, putLast, finish, R, runBack, shadow, sizeTo, slip, word } from './art.js?v=2';
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; };
 const FOOT = { ArrowLeft: 0, KeyA: 0, ArrowRight: 1, KeyD: 1 };
 
