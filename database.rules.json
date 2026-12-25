@@ -1,0 +1,32 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.exists() && (!data.exists() || data.child('meta/created').val() < now - 43200000)",
+        ".validate": "$code.matches(/^[0-9]{4}$/)",
+        "meta": { "host": { ".write": "auth != null && root.child('rooms/' + $code + '/players/' + auth.uid).exists()" } },
+        "hb": { ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid" },
+        "phase": { ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid" },
+        "roster": { ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid" },
+        "st": { ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid" },
+        "grid": { ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid" },
+        "final": { ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid" },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists()",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8" }
+          }
+        },
+        "in": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          }
+        }
+      }
+    }
+  }
+}

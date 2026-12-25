@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>방학수호대</title>
+<meta name="description" content="세균들이 갉아먹은 겨울방학을 친구들과 되찾는 도트 게임">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="방학수호대">
+<meta property="og:description" content="사라진 겨울방학을 친구들과 함께 되찾자!">
+<link rel="icon" href="heads.png">
+<link rel="stylesheet" href="style.css?v=1"></head>
+<body>
+<section id="home" class="on">
+  <canvas id="homeArt" aria-hidden="true"></canvas>
+  <div class="card">
+    <h1>방학수호대</h1><p class="sub">사라진 방학을 찾아서</p>
+    <p>세균들이 갉아먹은 겨울방학을 친구들과 되찾아요.</p>
+    <form id="enter">
+      <label for="name">내 이름표</label>
+      <input id="name" maxlength="8" autocomplete="off" placeholder="별명 (8글자까지)">
+      <p class="tiny">진짜 이름 말고 별명을 적어 주세요.</p>
+      <div id="online">
+        <button type="button" id="make" class="big">방 만들기</button>
+        <div class="row"><input id="code" inputmode="numeric" maxlength="4" placeholder="방 번호" aria-label="방 번호"><button type="button" id="join">들어가기</button></div>
+      </div>
+      <button type="button" id="solo">혼자 연습하기</button>
+      <p id="msg" role="alert"></p>
+    </form>
+  </div>
+</section>
+<section id="lobby" class="board">
+  <div class="wide">
+    <h2>모이는 중</h2>
+    <p class="codeLine">방 번호 <b id="roomCode"></b> <button id="copy">친구 초대하기</button></p>
+    <ul id="members"></ul>
+    <p id="wait"></p>
+    <div class="row mid"><button id="go" class="big">출동하기</button><button id="leave" class="ghost">나가기</button></div>
+  </div>
+</section>
+<section id="story">
+  <article class="cut">
+    <header><span id="sDate"></span><span id="sPage"></span></header>
+    <canvas id="sArt" width="240" height="147" aria-hidden="true"></canvas>
+    <p id="sText"></p>
+    <div class="row end"><span id="sWait"></span><button id="sSkip" class="ghost">건너뛰기</button><button id="sNext" class="big">다음</button></div>
+  </article>
+</section>
+<section id="pick" class="board">
+  <div class="wide"><h2 id="pTitle"></h2><p id="pTime"></p><div id="options"></div><p id="pSay"></p><div class="row mid"><button id="pOk" class="big">결정</button></div></div>
+</section>
+<section id="gather" class="board">
+  <div class="wide"><h2 id="gTitle"></h2><p id="gCount"></p><ul id="gang"></ul><p id="gTime"></p><div class="row mid"><button id="force" class="ghost">기다리지 않고 시작하기</button></div></div>
+</section>
+<section id="play">
+  <canvas id="game"></canvas><canvas id="oxCanvas"></canvas><canvas id="ckCanvas"></canvas><canvas id="tlCanvas"></canvas><canvas id="skCanvas"></canvas><canvas id="rnCanvas"></canvas><div id="rn"></div><div id="homes"></div><div id="tags" aria-hidden="true"></div>
+  <div id="me"><div id="hearts" aria-label="하트"></div><div><b id="share">0%</b> <span id="kills"></span></div></div>
+  <div id="quiz" role="status"><small id="qTop"></small><p id="qText"></p><p id="qWhy"></p></div>
+  <div id="clock"><span id="time"></span></div>
+  <div id="side"><ol id="top"></ol><div class="tools"><button id="mute" aria-label="소리 끄기">소리 켬</button><button id="topBtn" aria-expanded="true">순위 접기</button></div></div>
+  <canvas id="mini" width="192" height="192"></canvas>
+  <div id="toast" role="status"></div><div id="count"></div>
+  <div id="bag" role="group" aria-label="모아 둔 아이템"><button type="button" data-i="0"></button><button type="button" data-i="1"></button><button type="button" data-i="2"></button></div>
+  <button id="call" type="button"><b id="callText">구구!</b><small>스페이스</small></button>
+  <div id="pad" class="keys" aria-hidden="true"><b data-d="0"><i></i></b><b data-d="3"><i></i></b><b data-d="2"><i></i></b><b data-d="1"><i></i></b></div>
+  <div id="wasd" class="keys" aria-hidden="true"><b data-d="0">W</b><b data-d="3">A</b><b data-d="2">S</b><b data-d="1">D</b></div>
+</section>
+<section id="rank" class="board">
+  <div class="wide"><h2 id="rTitle"></h2><div id="rTabs" class="row mid" hidden><button id="tabNow"></button><button id="tabAll">종합 순위</button></div><ol id="result"></ol><div class="row mid"><button id="toNext" class="big"></button><p id="rNote" hidden></p></div></div>
+</section>
+<script type="module" src="main.js?v=1"></script>
+</body></html>
