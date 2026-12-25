@@ -138,3 +138,4 @@ form label{display:block;font:calc(var(--p2)*12) var(--big);color:var(--y);margi
 @media(max-height:560px) and (orientation:landscape){#play[data-ch="3"]>#clock{padding:5px 6px;font-size:calc(var(--p2)*12)}}
 @media(max-width:760px) and (orientation:portrait){.card{padding:12px 16px 4px}.card .sub+p{margin:4px 0 0}form label{margin:4px 0 2px}.tiny{margin:6px 0 10px}#home .card button,#home .card input{min-height:46px}#online{gap:12px;margin-bottom:12px}#msg:empty{min-height:0;margin:4px 0 0}}
 @media(max-height:560px) and (orientation:landscape){#play[data-ch="6"] #clock{top:15px;left:50%;transform:translateX(-50%)}}
+#copied{text-align:center;color:var(--y);font-weight:800;margin:10px 0 0}

@@ -1,20 +1,20 @@
-import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=7';
-import { LocalNet, FirebaseNet } from './net.js?v=7';
-import { Game } from './game.js?v=7';
-import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=7';
-import { Ox } from './ox.js?v=7';
-import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=7';
-import { Chick } from './chick.js?v=7';
-import { TailSim, tailScore } from './tailsim.js?v=7';
-import { Tail } from './tail.js?v=7';
-import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=7';
-import { Sky } from './sky.js?v=7';
-import { RunBoard, RUN_MS, attacks, goods, runScore } from './runsim.js?v=7';
-import { Chase } from './run.js?v=7';
-import { Music } from './music.js?v=7';
-import { OX, PICK, PICK5 } from './quiz.js?v=7';
-import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, clearText, ready as artReady } from './art.js?v=7';
-import { firebaseConfig } from './config.js?v=7';
+import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=8';
+import { LocalNet, FirebaseNet } from './net.js?v=8';
+import { Game } from './game.js?v=8';
+import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=8';
+import { Ox } from './ox.js?v=8';
+import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=8';
+import { Chick } from './chick.js?v=8';
+import { TailSim, tailScore } from './tailsim.js?v=8';
+import { Tail } from './tail.js?v=8';
+import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=8';
+import { Sky } from './sky.js?v=8';
+import { RunBoard, RUN_MS, attacks, goods, runScore } from './runsim.js?v=8';
+import { Chase } from './run.js?v=8';
+import { Music } from './music.js?v=8';
+import { OX, PICK, PICK5 } from './quiz.js?v=8';
+import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, clearText, ready as artReady } from './art.js?v=8';
+import { firebaseConfig } from './config.js?v=8';
 
 const $ = id => document.getElementById(id), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
 const emu = local && Q.has('emu'), config = emu ? { apiKey: 'x', projectId: 'demo-bangsu', databaseURL: 'https://demo-bangsu-default-rtdb.firebaseio.com' } : firebaseConfig;
@@ -421,8 +421,11 @@ $('oxCanvas').onpointerdown = e => ox.tap(e.clientX, e.clientY); // 가고 싶�
 
 $('enter').onsubmit = e => { e.preventDefault(); if (only) $('solo').click(); else if (!config) start('solo'); else start($('code').value.trim() ? 'join' : 'make'); };
 if ($('make')) { $('make').onclick = () => start('make'); $('join').onclick = () => start('join'); } $('solo').onclick = () => start('solo'); $('go').onclick = () => { ac?.resume?.(); setPhase('prep', firstCh); }; for (const n of [2, 3, 4, 5, 6]) if ($('ch' + n)) $('ch' + n).onclick = () => { $('name').value ||= '나'; firstCh = n; start('solo'); }; $('leave').onclick = exit; $('toNext').onclick = () => { beep([600, 0]); if (ending && !only) exit(); else if (only && (ending || only < LAST)) setPhase('prep', only); else if (ch() < LAST) setPhase('prep', ch() + 1); else setPhase('soon'); };
-$('copy').onclick = async () => { const u = `${location.origin}${location.pathname}?room=${net.code}`; if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: '방학수호대', text: `방학수호대 같이 하자! 방 번호는 ${net.code}`, url: u }); return; } catch (e) { if (e.name === 'AbortError') return; } } // 휴대폰은 카카오톡 같은 앱으로 바로 보낸다
-  try { await navigator.clipboard.writeText(u); $('copy').textContent = '복사했어요'; } catch { $('copy').textContent = u; } };
+const HOME = 'https://bangsu.web.app/', invite = () => `방학수호대 3학년 게임에 여러분을 초대합니다!\n\n${location.hostname.endsWith('github.io') ? HOME : location.origin + location.pathname}?room=${net.code}\n\n방 번호: ${net.code}\n링크를 누르고 별명만 적으면 들어와요.`;
+$('copy').onclick = async () => { const text = invite(), b = $('copy'); // 휴대폰은 카카오톡 같은 앱으로 바로 보내고, PC는 복사해서 붙여 넣는다. 링크를 글에 넣어야 앱에 따라 문구나 방 번호가 빠지지 않는다
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  let ok = true; try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); }
+  b.textContent = ok ? '복사했어요' : '다시 눌러요'; if (ok) $('copied').hidden = false; clearTimeout(b.wait); b.wait = setTimeout(() => { b.textContent = '친구 초대하기'; }, 2500); clearTimeout(b.hint); b.hint = setTimeout(() => { $('copied').hidden = true; }, 9000); };
 $('name').value = load('bangsu-name') || ''; if (/^\d{4}$/.test(Q.get('room') || '')) { $('code').value = Q.get('room'); if (config) { $('enter').classList.add('invited'); $('msg').textContent = `친구가 ${Q.get('room')}번 방에서 기다려요. 별명을 적고 들어가기를 눌러요.`; } } // 초대 링크로 들어온 친구
 if (!config) { $('online').remove(); $('solo').classList.add('big'); }
 if (only) { const go = k => { $('name').value ||= '나'; from = k; firstCh = only; start('solo'); }; $('solo').onclick = () => go('story'); $('fast').onclick = () => go('buff'); }
