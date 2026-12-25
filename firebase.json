@@ -9,7 +9,8 @@
       "**/.*/**",
       "README.md",
       "database.rules.json",
-      "**/*.mp4"
+      "**/*.mp4",
+      "gha-creds-*.json"
     ],
     "headers": [
       {
