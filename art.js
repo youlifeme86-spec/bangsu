@@ -27,14 +27,13 @@ export const HEROES = [
 // 스프라이트 한 장: 가로 4동작(대원은 서기, 걷기1, 걷기2, 만세 / 세균은 서기, 출렁, 공격, 어질), 세로 16종. 발끝이 칸 맨 아래 가운데
 export const SZ = 48; const ROW = ['squirrel', 'hedgehog', 'turtle', 'fox', 'bear', 'cat', 'rabbit', 'penguin', 'tiger', 'panda', 'sleepy', 'later', 'someday', 'king', 'clock', 'chick'];
 const GERMS = ['five', 'lazy', 'forgot', 'dunno', 'hungry', 'tired', 'tomorrow', 'video', 'onemore', 'hard']; // 게임마다 두 마리씩 나오는 새 세균. germs.png
-const germs = new Image(); germs.src = new URL('germs.png?v=4', import.meta.url).href;
-const sheet = new Image(); sheet.src = new URL('sprites.png?v=4', import.meta.url).href;
-const heads = new Image(); heads.src = new URL('heads.png?v=4', import.meta.url).href; // 얼굴만. 턱이 칸 맨 아래 가운데
-const mini = new Image(); mini.src = new URL('germs32.png?v=4', import.meta.url).href; // 마당을 돌아다니는 작은 세균
-const tiny = new Image(); tiny.src = new URL('germs24.png?v=4', import.meta.url).href; // 휴대폰에서는 더 작게
-const heads72 = new Image(); heads72.src = new URL('heads72.png?v=4', import.meta.url).href; // 쭉쭉꼬리의 큰 얼굴
-const last = new Image(); last.src = new URL('finale.png?v=4', import.meta.url).href; // 0점 대왕(달리기 둘, 던지기, 어질), 숲속 스승님(서기, 끄덕, 가리키기, 만세), 상(우승컵, 책, 연필, 보물 상자). 72칸
-export const ready = Promise.all([last.decode(), sheet.decode(), germs.decode(), heads.decode(), heads72.decode(), mini.decode(), tiny.decode(), ...['10px G9', '12px G11'].map(f => document.fonts.load(f, '가a'))]).catch(e => console.error(e));
+const germs = new Image(); germs.src = new URL('germs.png?v=5', import.meta.url).href;
+const sheet = new Image(); sheet.src = new URL('sprites.png?v=5', import.meta.url).href;
+const heads = new Image(); heads.src = new URL('heads.png?v=5', import.meta.url).href; // 얼굴만. 턱이 칸 맨 아래 가운데
+const mini = new Image(); mini.src = new URL('germs32.png?v=5', import.meta.url).href; // 마당을 돌아다니는 작은 세균
+const tiny = new Image(); tiny.src = new URL('germs24.png?v=5', import.meta.url).href; // 휴대폰에서는 더 작게
+const heads72 = new Image(); heads72.src = new URL('heads72.png?v=5', import.meta.url).href; // 쭉쭉꼬리의 큰 얼굴
+const last = new Image(); last.src = new URL('finale.png?v=5', import.meta.url).href; // 0점 대왕(달리기 둘, 던지기, 어질), 숲속 스승님(서기, 끄덕, 가리키기, 만세), 상(우승컵, 책, 연필, 보물 상자). 72칸
 export function put(g, id, x, foot, { f = 0, k = 1, flip = false } = {}) { g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(foot)); if (flip) g.scale(-1, 1); const n = GERMS.indexOf(id); g.drawImage(n < 0 ? sheet : germs, f * SZ, (n < 0 ? ROW.indexOf(id) : n) * SZ, SZ, SZ, -SZ * k / 2, -SZ * k, SZ * k, SZ * k); g.restore(); }
 export function putLast(g, row, x, foot, { f = 0, k = 1, flip = false } = {}) { g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(foot)); if (flip) g.scale(-1, 1); g.drawImage(last, f * 72, row * 72, 72, 72, -36 * k, -72 * k, 72 * k, 72 * k); g.restore(); }
 // 마당의 세균은 늘 화가 나 있다. mad 1: 치켜뜬 눈썹과 화난 표시, 2: 쫓아올 때 몸까지 붉어진다
@@ -51,20 +50,18 @@ export const R = (g, x, y, a, b, c) => { g.fillStyle = P[c] || c; g.fillRect(Mat
 export const disc = (g, x, y, a, b, c) => { for (let j = -Math.ceil(b); j <= b; j++) { const q = Math.sqrt(Math.max(0, 1 - (j / b) ** 2)) * a; if (q > .3) R(g, x - q, y + j, q * 2, 1, c); } };
 export const shadow = (g, x, y, r) => { g.globalAlpha = .32; disc(g, x, y, r, r * .24, 'k'); g.globalAlpha = 1; };
 const dith = (g, x, y, a, b, c, m = 2) => { g.fillStyle = P[c]; for (let j = 0; j < b; j++) for (let i = (j % 2) * (m / 2); i < a; i += m) g.fillRect(x + i, y + j, 1, 1); };
-const words = new Map(); // 테두리 두른 글자는 한 번만 그려 둔다
-export function word(g, t, x, y, c = 'w', big = false, al = 'center', line = true) {
-  const key = t + c + big + line; let q = words.get(key);
-  if (!q) {
-    if (words.size > 300) words.clear(); const px = big ? 12 : 10, Z = 8, font = `${px * Z}px ${big ? 'G11' : 'G9'}`; q = mk(1, 1); let m = q.getContext('2d'); m.font = font; const w = Math.ceil(m.measureText(t).width / Z) + 4, h = px + 8;
-    // 작게 바로 쓰면 컴퓨터마다 획이 사라진다. 8배로 크게 쓴 뒤 도트 한가운데만 읽어 어디서나 똑같이 만든다
-    q = mk(w * Z, h * Z); m = q.getContext('2d'); m.font = font; m.fillText(t, 2 * Z, (px + 2) * Z); const a = m.getImageData(0, 0, w * Z, h * Z).data, on = (i, j) => i >= 0 && j >= 0 && i < w && j < h && a[((j * Z + Z / 2) * w * Z + i * Z + Z / 2) * 4 + 3] > 127;
-    let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (on(i, j)) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
-    q = mk(Math.max(1, x1 - x0 + 3), Math.max(1, y1 - y0 + 3)); m = q.getContext('2d'); // 글자가 있는 만큼만 잘라 두면 가운데 맞춤이 정확하다
-    for (let j = y0 - 1; j <= y1 + 1; j++) for (let i = x0 - 1; i <= x1 + 1; i++) { const ink = on(i, j); if (ink || line && [-1, 0, 1].some(b => [-1, 0, 1].some(k => on(i + k, j + b)))) { m.fillStyle = ink ? P[c] || c : P.k; m.fillRect(i - x0 + 1, j - y0 + 1, 1, 1); } }
-    words.set(key, q);
-  }
-  g.drawImage(q, Math.round(al === 'center' ? x - q.width / 2 : x), Math.round(y - q.height / 2));
+// 글자는 도트로 줄이지 않는다. 그림 위에 겹친 선명한 판에 써서 어느 기기에서나 또렷하게 읽힌다. 내용은 SUIT, 큰 외침은 페이퍼로지
+const layers = new Map(), SUIT = '800 10.5px SUIT', PAPER = '14px Paperlogy';
+export function clearText(cv) { // 그림을 새로 그리기 전에 부른다. 같은 자리의 다른 판은 숨긴다
+  let L = layers.get(cv); if (!L) { const c = mk(1, 1); c.className = 'txt'; c.setAttribute('aria-hidden', 'true'); cv.after(c); layers.set(cv, L = { c, g: c.getContext('2d'), key: '' }); }
+  for (const [o, q] of layers) if (o !== cv && o.parentNode === cv.parentNode && !q.c.hidden) q.c.hidden = true; L.c.hidden = false;
+  const w = cv.clientWidth, h = cv.clientHeight, q = Math.min(3, devicePixelRatio || 1), key = [w, h, q, cv.width, cv.offsetLeft, cv.offsetTop].join(); if (key !== L.key) { L.key = key; L.c.width = Math.round(w * q); L.c.height = Math.round(h * q); L.k = L.c.width / cv.width; L.c.style.cssText = `left:${cv.offsetLeft + cv.clientLeft}px;top:${cv.offsetTop + cv.clientTop}px;width:${w}px;height:${h}px`; } else if (L.used) { L.g.setTransform(1, 0, 0, 1, 0, 0); L.g.clearRect(0, 0, L.c.width, L.c.height); } L.used = false;
 }
+const layer = g => { const L = layers.get(g.canvas); if (!L) return null; const m = g.getTransform(), k = L.k; L.g.setTransform(m.a * k, m.b * k, m.c * k, m.d * k, m.e * k, m.f * k); return L; };
+export function word(g, t, x, y, c = 'w', big = false, al = 'center', line = true) {
+  const L = layer(g), q = L?.g || g, px = big ? 14 : 10.5; if (L) L.used = true; q.save(); q.globalAlpha = g.globalAlpha; q.font = big ? PAPER : SUIT; q.textAlign = al === 'center' ? 'center' : 'left'; q.textBaseline = 'alphabetic'; q.lineJoin = 'round'; const Y = y + px * .36; if (line) { q.strokeStyle = P.k; q.lineWidth = big ? 4 : 3; q.strokeText(t, x, Y); } q.fillStyle = P[c] || c; q.fillText(t, x, Y); q.restore();
+}
+export const ready = Promise.all([last.decode(), sheet.decode(), germs.decode(), heads.decode(), heads72.decode(), mini.decode(), tiny.decode(), ...[SUIT, PAPER].map(f => document.fonts.load(f, '가a'))]).catch(e => console.error(e));
 const bands = (g, w, cs, y0, H) => cs.forEach((c, k) => { const b = H / cs.length, y = Math.round(y0 + k * b); R(g, 0, y, w, b + 1, c); if (k) { dith(g, 0, y, w, 3, cs[k - 1]); dith(g, 0, y + 3, w, 3, cs[k - 1], 4); } });
 const cloud = (g, x, y, s) => { for (const [i, C] of [[2, 'C'], [0, 'w']]) for (const [a, b, q] of [[-16, 2, 8], [-6, -4, 11], [7, -2, 10], [18, 3, 7]]) disc(g, x + a * s, y + (b + i) * s, q * s, q * s * .85, C); };
 const hills = (g, w, y0, k = 1) => { for (let x = 0; x < w; x++) { const a = y0 - 14 * k - Math.sin(x / 34) * 9 * k, b = y0 - 7 * k - Math.sin(x / 21 + 2) * 5 * k; R(g, x, a, 1, y0 + 4 - a, 'e'); R(g, x, b, 1, y0 + 4 - b, 'f'); } };
@@ -89,8 +86,8 @@ const ICON = [ // 조각마다 하나씩, 12x12
 ];
 const CHECK = ['.......kk', '......kwk', 'kk...kwk.', 'kwk.kwk..', '.kwkwk...', '..kwk....', '...k.....'];
 const dots = (g, rows, x, y) => rows.forEach((q, j) => [...q].forEach((v, i) => v !== '.' && R(g, Math.round(x) + i, Math.round(y) + j, 1, 1, v)));
-export function plate(g, t, x, y, al = 'center') { const w = Math.ceil(measure(t)) + 6; x = Math.round(al === 'left' ? x : al === 'right' ? x - w : x - w / 2); y = Math.round(y - 6); R(g, x - 1, y, w + 2, 13, 'Z'); R(g, x, y - 1, w, 15, 'Z'); R(g, x, y, w, 13, 'U'); word(g, t, x + w / 2, y + 6.5, 'Z', false, 'center', false); }
-let ruler; const measure = t => { ruler ??= mk(1, 1).getContext('2d'); ruler.font = '10px G9'; return ruler.measureText(t).width; };
+export function plate(g, t, x, y, al = 'center') { const w = Math.ceil(measure(t)) + 6; x = Math.round(al === 'left' ? x : al === 'right' ? x - w : x - w / 2); y = Math.round(y - 6); layer(g)?.g.clearRect(x - 1, y - 1, w + 2, 15); R(g, x - 1, y, w + 2, 13, 'Z'); R(g, x, y - 1, w, 15, 'Z'); R(g, x, y, w, 13, 'U'); word(g, t, x + w / 2, y + 6.5, 'Z', false, 'center', false); }
+let ruler; const measure = t => { ruler ??= mk(1, 1).getContext('2d'); ruler.font = SUIT; return ruler.measureText(t).width; };
 // 원형 방학 생활계획표. bite(0~1)는 세균이 갉아먹은 정도, saved는 되찾은 칸
 export function planner(g, cx, cy, r, bite = 0, saved = [], label = true) {
   cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r); const holes = [];
@@ -106,11 +103,11 @@ export function planner(g, cx, cy, r, bite = 0, saved = [], label = true) {
 }
 
 export function home(g, w, h, t, narrow) { // 첫 화면: 동화 마을 하늘에 갉아먹힌 계획표가 떠 있다
-  const ground = Math.round(narrow ? h * .3 : h * .74); bands(g, w, ['O', 'O', 'C'], 0, ground); if (!narrow) disc(g, w * .53, h * .13, 13, 13, 'L');
+  const ground = Math.round(narrow ? h * .26 : h * .74); bands(g, w, ['O', 'O', 'C'], 0, ground); if (!narrow) disc(g, w * .53, h * .13, 13, 13, 'L');
   for (const [x, y, s] of narrow ? [[.1, .07, .7], [.9, .2, .7]] : [[.08, .14, 1.1], [.5, .36, .8], [.74, .1, 1.2], [.95, .3, .9]]) cloud(g, (x * w + t * .25) % (w + 60) - 20, y * h, s);
   hills(g, w, ground, narrow ? .8 : 1.6); for (const [x, c, lo] of narrow ? [[.03, 'E', 'F'], [.86, 'L', 'M']] : [[.13, 'E', 'F'], [.47, 'L', 'M'], [.82, 'O', 'Q'], [.93, 'E', 'F']]) house(g, Math.round(x * w), ground + 1, c, lo);
-  const r = narrow ? Math.min(w * .2, h * .12) : Math.min(w * .11, h * .25), cx = narrow ? w / 2 : w * .32, cy = narrow ? r + 5 : h * .33; disc(g, cx, cy, r + 5, r + 5, 'U'); planner(g, cx, cy, r, .55, [], !narrow && h > 205);
-  put(g, 'sleepy', cx + (narrow ? r * 1.5 : r * .5 + 84), cy - r * (narrow ? .1 : .55) + (t % 4 < 2), { f: t % 8 < 4 ? 0 : 2 }); if (!narrow) { put(g, 'later', cx - r * .5 - 83, cy - r * .45 + (t % 6 < 3)); put(g, 'someday', cx + r * 2.25, cy + r * 1.35 + (t % 4 < 2)); }
+  const r = narrow ? Math.min(w * .2, h * .1) : Math.min(w * .11, h * .25), cx = narrow ? w / 2 : w * .32, cy = narrow ? r + 5 : h * .33; disc(g, cx, cy, r + 5, r + 5, 'U'); planner(g, cx, cy, r, .55, [], !narrow && h > 205);
+  put(g, 'sleepy', cx + (narrow ? r * 1.5 : r * .5 + 84), cy + r * (narrow ? .2 : -.55) + (t % 4 < 2), { f: t % 8 < 4 ? 0 : 2 }); if (!narrow) { put(g, 'later', cx - r * .5 - 83, cy - r * .45 + (t % 6 < 3)); put(g, 'someday', cx + r * 2.25, cy + r * 1.35 + (t % 4 < 2)); }
   for (let y = 0; y * 14 < h - ground; y++) for (let x = 0; x * 14 < w; x++) grass(g, x * 14, ground + y * 14, x, y); R(g, 0, ground, w, 2, 'f');
   if (!narrow) { tree(g, w * .035, ground + 8, 1.6); tree(g, w * .565, ground + 10, 1.3); }
   const L = narrow ? 5 : 10, x0 = narrow ? w * .1 : w * .065, dx = narrow ? w * .2 : w * .0515; for (let k = 0; k < L; k++) { const up = (t + k * 3) % 30 < 4, x = x0 + k * dx, y = ground + (narrow ? 12 : 18 + (k % 2) * 15); shadow(g, x, y, 11); put(g, HEROES[k].id, x, y - (up ? 4 : 0), { f: up ? 3 : 0 }); }

@@ -1,20 +1,20 @@
-import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=4';
-import { LocalNet, FirebaseNet } from './net.js?v=4';
-import { Game } from './game.js?v=4';
-import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=4';
-import { Ox } from './ox.js?v=4';
-import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=4';
-import { Chick } from './chick.js?v=4';
-import { TailSim, tailScore } from './tailsim.js?v=4';
-import { Tail } from './tail.js?v=4';
-import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=4';
-import { Sky } from './sky.js?v=4';
-import { RunBoard, RUN_MS, attacks, runScore } from './runsim.js?v=4';
-import { Chase } from './run.js?v=4';
-import { Music } from './music.js?v=4';
-import { OX, PICK, PICK5 } from './quiz.js?v=4';
-import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, ready as artReady } from './art.js?v=4';
-import { firebaseConfig } from './config.js?v=4';
+import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=5';
+import { LocalNet, FirebaseNet } from './net.js?v=5';
+import { Game } from './game.js?v=5';
+import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=5';
+import { Ox } from './ox.js?v=5';
+import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=5';
+import { Chick } from './chick.js?v=5';
+import { TailSim, tailScore } from './tailsim.js?v=5';
+import { Tail } from './tail.js?v=5';
+import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=5';
+import { Sky } from './sky.js?v=5';
+import { RunBoard, RUN_MS, attacks, runScore } from './runsim.js?v=5';
+import { Chase } from './run.js?v=5';
+import { Music } from './music.js?v=5';
+import { OX, PICK, PICK5 } from './quiz.js?v=5';
+import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, clearText, ready as artReady } from './art.js?v=5';
+import { firebaseConfig } from './config.js?v=5';
 
 const $ = id => document.getElementById(id), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
 const emu = local && Q.has('emu'), config = emu ? { apiKey: 'x', projectId: 'demo-bangsu', databaseURL: 'https://demo-bangsu-default-rtdb.firebaseio.com' } : firebaseConfig;
@@ -157,7 +157,7 @@ const show = id => { for (const s of document.querySelectorAll('section')) s.cla
 const node = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 let tick = 0;
 let artOn = false;
-function drawHome() { if (!artOn) return; const c = $('homeArt'), W = innerWidth, H = innerHeight, D = dotPx(Math.min(W, H) >= 560 ? 3 : 2); c.width = Math.ceil(W / D); c.height = Math.ceil(H / D); c.style.width = c.width * D + 'px'; c.style.height = c.height * D + 'px'; home(c.getContext('2d'), c.width, c.height, tick, W <= 760 || W < H); }
+function drawHome() { if (!artOn) return; const c = $('homeArt'), W = innerWidth, H = innerHeight, D = dotPx(Math.min(W, H) >= 560 ? 3 : 2); c.width = Math.ceil(W / D); c.height = Math.ceil(H / D); c.style.width = c.width * D + 'px'; c.style.height = c.height * D + 'px'; clearText(c); home(c.getContext('2d'), c.width, c.height, tick, W <= 760 || W < H); }
 setInterval(() => { tick++; if (document.hidden) return; if ($('home').classList.contains('on')) drawHome(); else if (artOn && $('story').classList.contains('on') && SCENES[pages[page]?.[0]]) drawScene(); }, 160);
 // 도트 글꼴과 그림이 어떤 배율에서도 정수 배가 되게 맞춘다
 function fit() { const r = document.documentElement.style; for (const k of [2, 3, 4, 5]) r.setProperty('--p' + k, dotPx(k) + 'px'); r.setProperty('--ph', dotPx(2.5) + 'px');
@@ -167,7 +167,7 @@ function fitIcon(c) { const box = c.closest('#options'), cols = box ? (box.class
 
 
 let page = 0, pages = [], pageAt = 0;
-const drawScene = () => { const s = pages[page]?.[0], g = $('sArt').getContext('2d'); if (DEMOS[s]) DEMOS[s](g, performance.now() - pageAt); else SCENES[s]?.(g, tick); };
+const drawScene = () => { const s = pages[page]?.[0], g = $('sArt').getContext('2d'); clearText($('sArt')); if (DEMOS[s]) DEMOS[s](g, performance.now() - pageAt); else SCENES[s]?.(g, tick); };
 function openStory(list) { pages = list; page = 0; show('story'); $('sNext').disabled = $('sSkip').disabled = false; drawPage(); }
 function drawPage() { const [, t, head] = pages[page]; $('sDate').textContent = head || '방학수호대 이야기'; pageAt = performance.now(); drawScene(); $('sText').textContent = t; $('sPage').textContent = pages.length > 1 ? `${page + 1} / ${pages.length}` : ''; $('sNext').textContent = page < pages.length - 1 ? '다음' : phase?.k === 'soon' ? '최종 순위 보기' : pages === CH[ch()].story ? '아이템 고르기' : '대원 고르기'; $('sSkip').hidden = page === pages.length - 1; }
 // 출동 준비 단계. 친구들에게는 "판 시각|단계"로 알린다
@@ -397,7 +397,7 @@ function hud(now) {
 }
 function loop(t) {
   const dt = Math.min(0.1, (t - prevT) / 1000); prevT = t; requestAnimationFrame(loop); if (!net?.code || !phase) return music?.set(0); const now = net.now(); tune(now);
-  if (phase.k === 'play') { view().frame(dt); flush(); if (t - hudAt > 120) { hudAt = t; hud(now); } }
+  if (phase.k === 'play') { clearText(view().cv); view().frame(dt); flush(); if (t - hudAt > 120) { hudAt = t; hud(now); } }
   else if (phase.k === 'prep' && step) {
     if (step !== 'wait' && now >= stepEnd) { if (step === 'story' && now < phase.end) turnPage(); else nextStep(); } if (artOn && step === 'story' && DEMOS[pages[page]?.[0]]) drawScene();
     if (t - hudAt > 250) { hudAt = t; const s = Math.max(0, Math.ceil((stepEnd - now) / 1000)); $('pTime').textContent = `${s}초 안에 골라요`; $('sWait').textContent = `${s}초`; $('gTime').textContent = `모두 준비되면 함께 출동해요. 늦어도 ${s}초 뒤에는 시작해요.`; }

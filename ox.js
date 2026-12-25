@@ -1,6 +1,6 @@
 // 폴짝OX 화면: 내 움직임은 바로 보여 주고, 정답과 하트는 방장 기기의 판정을 따른다.
-import { COLS, ROWS, Q_MS, CYCLE, side, slot, readOx } from './oxsim.js?v=4';
-import { dotPx, isle, oxSign, plank, pond, put, R, shadow } from './art.js?v=4';
+import { COLS, ROWS, Q_MS, CYCLE, side, slot, readOx } from './oxsim.js?v=5';
+import { dotPx, isle, oxSign, plank, pond, put, R, shadow } from './art.js?v=5';
 const HOP = 150, DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 한 번 폴짝 뛰는 시간(ms)
 
 export class Ox {

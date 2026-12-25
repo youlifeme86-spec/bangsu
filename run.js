@@ -1,6 +1,6 @@
 // 타다닥런 화면. 처음에는 친구들끼리 겨루고, 마지막에 나타난 0점 대왕을 함께 쫓는다. 발 구르기와 점프는 저마다 자기 기기에서 돌보고, 기록만 방장 기기에 알린다.
-import { Run, kingAt, kingLeft, readRun, ATT_MS, WARN_MS } from './runsim.js?v=4';
-import { buffArt, COLORS, dotPx, pencil, plate, put, putLast, finish, R, runBack, shadow, sizeTo, slip, word } from './art.js?v=4';
+import { Run, kingAt, kingLeft, readRun, ATT_MS, WARN_MS } from './runsim.js?v=5';
+import { buffArt, COLORS, dotPx, pencil, plate, put, putLast, finish, R, runBack, shadow, sizeTo, slip, word } from './art.js?v=5';
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; };
 const FOOT = { ArrowLeft: 0, KeyA: 0, ArrowRight: 1, KeyD: 1 };
 
@@ -19,7 +19,7 @@ export class Chase {
   type(e, down = true) { // 글자판. 처리했으면 true
     const f = FOOT[e.code], leap = e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW'; if (f === undefined && !leap) return false; e.preventDefault(); this.lit(leap ? this.leapBtn : this.feet[f], down); if (down && !e.repeat) leap ? this.run?.jump() : this.run?.step(f); return true;
   }
-  layout(VW, VH) { const touch = document.body.classList.contains('touch'), low = VH <= 560, bottom = this.box.offsetTop, D = dotPx(Math.max(1, Math.min(VW / 250, bottom / (low ? 150 : VW > 760 ? 215 : 270), 3.4))), W = Math.ceil(VW / D), H = Math.ceil(VH / D), foot = Math.round(bottom / D) - 16, tall = VW <= 760; const deep = Math.min(low ? 34 : 74, foot * .24), y0 = Math.round(foot - deep - 16); return this.L = { D, W, H, foot, y0, deep, touch, low, barY: Math.round((tall ? 200 : low ? 38 : 130) / D) }; }
+  layout(VW, VH) { const touch = document.body.classList.contains('touch'), low = VH <= 560, bottom = this.box.offsetTop, D = dotPx(Math.max(1, Math.min(VW / 250, bottom / (low ? 150 : VW > 760 ? 215 : 270), 3.4))), W = Math.ceil(VW / D), H = Math.ceil(VH / D), foot = Math.round(bottom / D) - 16, tall = VW <= 760; const deep = Math.min(low ? 34 : 74, foot * .24), y0 = Math.round(foot - deep - 16); return this.L = { D, W, H, foot, y0, deep, touch, low, barY: Math.round((low && VW > VH ? 38 : tall ? 200 : 130) / D) }; }
   burst(x, y, cs, n = 10) { for (let k = 0; k < n; k++) { const a = Math.random() * 7, v = 40 + Math.random() * 80; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t: .4 + Math.random() * .3, c: cs[k % cs.length] }); } }
   react(T, me, king) {
     const s = this.run; for (const [k, v] of s.ev.splice(0)) {

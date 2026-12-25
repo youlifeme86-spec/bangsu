@@ -1,6 +1,6 @@
 // 땅따먹기 화면: 내 움직임은 바로 보여 주고, 땅과 하트는 방장 기기의 판정을 따른다.
-import { N, DIR, at, inside, claim, readGrid, readState } from './sim.js?v=4';
-import { CELL, COLORS, INK, LAND, dotPx, grass, mk, put, putHead, shadow, tile, trailBlock, word } from './art.js?v=4';
+import { N, DIR, at, inside, claim, readGrid, readState } from './sim.js?v=5';
+import { CELL, COLORS, INK, LAND, dotPx, grass, mk, put, putHead, shadow, tile, trailBlock, word } from './art.js?v=5';
 const SPEED = 7;
 
 export class Game {
@@ -54,7 +54,7 @@ export class Game {
 
   meadow() { // 늦잠군단이 재워 버린 풀밭
     const S = N * CELL, c = mk(S, S), g = c.getContext('2d'); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) grass(g, x * CELL, y * CELL, x, y);
-    g.font = '12px G11'; g.fillStyle = '#7dbb55'; for (let k = 0; k < 60; k++) { const x = Math.round((k * .618 % 1) * S), y = Math.round((k * .755 % 1) * S); g.fillText('z', x, y); g.fillText('z', x + 8, y - 7); } return c;
+    g.fillStyle = '#7dbb55'; for (let k = 0; k < 60; k++) { const x = Math.round((k * .618 % 1) * S), y = Math.round((k * .755 % 1) * S); for (const [a, b] of [[x, y], [x + 8, y - 7]]) { g.fillRect(a, b - 5, 5, 1); g.fillRect(a, b - 1, 5, 1); for (let q = 0; q < 3; q++) g.fillRect(a + 3 - q, b - 4 + q, 1, 1); } } return c;
   }
   paintLand() { // 바뀐 칸과 그 둘레만 다시 그린다
     const g = this.land.getContext('2d'), o = this.owner, was = this.drawn, todo = new Set(); let any = false;
