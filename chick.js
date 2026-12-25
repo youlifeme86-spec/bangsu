@@ -1,6 +1,6 @@
 // 구구삐약 화면. 문제마다 마당을 혼자 돌보고, 기록만 방장 기기에 알려 순위표를 함께 본다.
-import { Yard, Q_MS, CYCLE, readBoard } from './chicksim.js?v=6';
-import { chick, coop, disc, dotPx, farm, math, plate, put, putMini, R, ring, shadow } from './art.js?v=6';
+import { Yard, Q_MS, CYCLE, readBoard } from './chicksim.js?v=7';
+import { chick, coop, disc, dotPx, farm, math, plate, put, putMini, R, ring, shadow } from './art.js?v=7';
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 export class Chick {

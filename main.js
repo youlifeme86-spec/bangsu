@@ -1,20 +1,20 @@
-import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=6';
-import { LocalNet, FirebaseNet } from './net.js?v=6';
-import { Game } from './game.js?v=6';
-import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=6';
-import { Ox } from './ox.js?v=6';
-import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=6';
-import { Chick } from './chick.js?v=6';
-import { TailSim, tailScore } from './tailsim.js?v=6';
-import { Tail } from './tail.js?v=6';
-import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=6';
-import { Sky } from './sky.js?v=6';
-import { RunBoard, RUN_MS, attacks, runScore } from './runsim.js?v=6';
-import { Chase } from './run.js?v=6';
-import { Music } from './music.js?v=6';
-import { OX, PICK, PICK5 } from './quiz.js?v=6';
-import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, clearText, ready as artReady } from './art.js?v=6';
-import { firebaseConfig } from './config.js?v=6';
+import { Sim, N, PLAY_MS, scoreOf } from './sim.js?v=7';
+import { LocalNet, FirebaseNet } from './net.js?v=7';
+import { Game } from './game.js?v=7';
+import { OxSim, draw, oxScore, CYCLE, COUNT } from './oxsim.js?v=7';
+import { Ox } from './ox.js?v=7';
+import { Board, chickScore, CYCLE as CK_MS, COUNT as CK_COUNT, drawPick as pickQs } from './chicksim.js?v=7';
+import { Chick } from './chick.js?v=7';
+import { TailSim, tailScore } from './tailsim.js?v=7';
+import { Tail } from './tail.js?v=7';
+import { SkyBoard, skyScore, count as skCount, CYCLE as SK_MS } from './skysim.js?v=7';
+import { Sky } from './sky.js?v=7';
+import { RunBoard, RUN_MS, attacks, goods, runScore } from './runsim.js?v=7';
+import { Chase } from './run.js?v=7';
+import { Music } from './music.js?v=7';
+import { OX, PICK, PICK5 } from './quiz.js?v=7';
+import { HEROES, COLORS, SCENES, DEMOS, STAR, buffArt, dotPx, face, home, math, mk, sizeTo, gemArt, clearText, ready as artReady } from './art.js?v=7';
+import { firebaseConfig } from './config.js?v=7';
 
 const $ = id => document.getElementById(id), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
 const emu = local && Q.has('emu'), config = emu ? { apiKey: 'x', projectId: 'demo-bangsu', databaseURL: 'https://demo-bangsu-default-rtdb.firebaseio.com' } : firebaseConfig;
@@ -49,7 +49,7 @@ const CHAPTER5 = [['raid', '세균들이 하늘로 달아나며 방학 시간을
   ['skgift', '선물은 모아 두었다가 아이템 단추를 눌러 써요. 마지막 1분에는 대왕이 나와요!', '하는 방법 3. 선물 받고 대왕 물리치기']];
 const CHAPTER6 = [['chase', '아무것도 안 하고 초4가 된 아이가 0점 대왕이 되었다! 마지막 방학 조각을 가져갔다. 누구보다 빨리 달려 따라잡자!', '챕터 6. 타다닥런'],
   ['rnstep', '왼발, 오른발을 번갈아 타다닥! 빨리 누를수록 빨라져요. 친구보다 멀리 달려요.', '하는 방법 1. 타다닥 달리기'],
-  ['rnjump', '0점 시험지가 굴러오면 점프! 부딪히면 하트가 하나 줄어요.', '하는 방법 2. 점프로 넘기'],
+  ['rnjump', '0점 시험지는 점프로 넘고, 100점 시험지는 먹어요! 먹을수록 점수가 올라요.', '하는 방법 2. 넘고 먹기'],
   ['rnteam', '마지막 30초에 0점 대왕이 나타나요. 다 함께 쫓아가 잡고 결승선을 지나요!', '하는 방법 3. 대왕 잡고 결승선으로']];
 // 챕터마다 다른 것: 이름, 첫 장면, 이야기와 하는 방법, 아이템, 끝난 뒤의 버튼
 const CH = {
@@ -132,6 +132,7 @@ function event(k, v) {
   if (k === 'rn-step') beep([v ? 300 : 220, 0, .045]);
   if (k === 'rn-throw') beep([700, 0, .1], [500, .1, .1], [350, .2, .2]);
   if (k === 'rn-dodge') beep([520, 0, .06], [780, .06, .06], [1040, .12, .15]);
+  if (k === 'rn-good') beep([880, 0, .06], [1175, .06, .06], [1568, .12, .12]);
   if (k === 'rn-guard') beep([300, 0], [500, .1]);
   if (k === 'rn-hurt') beep([240, 0, .2], [160, .12, .3]);
   if (k === 'rn-rest') toast('하트를 다 썼어요. 4초 쉬고 3개로 다시!');
@@ -258,7 +259,7 @@ function feed(only) { // 이번 판의 자료일 때만 화면에 넘긴다
 function enter() {
   const key = phase ? phase.k + phase.at : 'lobby'; if (key === lastPhase) return; lastPhase = key; const k = phase?.k; ending = false;
   if (!k) { show('lobby'); drawLobby(); } else if (k === 'prep') goStep(from);
-  else if (k === 'play') { show('play'); const c = ch(); $('play').dataset.ch = c; $('callText').textContent = c === 4 ? '쭉쭉!' : '구구!'; heartsNow = ''; view().reset(phase.at + 4000, phase.end); if (c === 2 || c === 3 || c === 5) drawQuiz(); document.activeElement?.blur?.(); feed(); } else if (k === 'soon') { step = null; openStory(lastStory()); $('sWait').textContent = ''; beep([392, 0], [523, 0.14], [659, 0.28, 0.3]); } else if (k === 'rank') { rankTab = 'now'; show('rank'); drawRank(); beep([523, 0], [659, 0.15], [784, 0.3, 0.4]); }
+  else if (k === 'play') { show('play'); $('tags').textContent = ''; const c = ch(); $('play').dataset.ch = c; $('callText').textContent = c === 4 ? '쭉쭉!' : '구구!'; heartsNow = ''; view().reset(phase.at + 4000, phase.end); if (c === 2 || c === 3 || c === 5) drawQuiz(); document.activeElement?.blur?.(); feed(); } else if (k === 'soon') { step = null; openStory(lastStory()); $('sWait').textContent = ''; beep([392, 0], [523, 0.14], [659, 0.28, 0.3]); } else if (k === 'rank') { rankTab = 'now'; show('rank'); drawRank(); beep([523, 0], [659, 0.15], [784, 0.3, 0.4]); }
 }
 async function exit() { await net.leave(); net.tree && (net = null); phase = null; host = null; sim = null; players = {}; lastPhase = ''; show('home'); }
 
@@ -332,7 +333,7 @@ function hostRun(t, now) { // 달리기도 저마다 자기 기기에서 돌본�
   for (const p of cast()) if (!sim.ps.some(q => q.uid === p.uid)) { const b = sim.ps.findLast(q => q.bot); if (b) sim.remove(b); sim.add(p); share(); } // 늦게 온 친구
   for (const p of sim.ps) if (!p.bot && inputs[p.uid]) { const s = inputs[p.uid], k = s.indexOf('|'); if (+s.slice(0, k) === phase.at) sim.take(p, s.slice(k + 1)); }
   sim.tick(now, phase.at + 4000, phase.end); if (t - pubAt > 300) put(); const n = attacks(runMs).length;
-  if (now >= phase.end) finish(sim.ps.filter(p => !p.bot).map(p => ({ ...p, score: runScore(p, n), tie: p.d, info: `거리 ${p.d}, 점프 ${p.dodge}, 하트 ${p.hearts}` })));
+  if (now >= phase.end) finish(sim.ps.filter(p => !p.bot).map(p => ({ ...p, score: runScore(p, n, goods(runMs).length), tie: p.d, info: `거리 ${p.d}, 100점 ${p.got}장, 점프 ${p.dodge}, 하트 ${p.hearts}` })));
 }
 const publishOx = () => { net.set('roster', { g: phase.at, list: sim.roster(), qs: sim.qs }); net.set('st', sim.state()); };
 setInterval(() => {
@@ -383,8 +384,8 @@ function hudSky(now) {
   say(w > 3000 ? (document.body.classList.contains('touch') ? '방향패드나 손가락으로 날아요' : 'WASD나 방향키로 날아요') : w > 0 ? String(Math.ceil(w / 1000)) : w > -900 ? '출동!' : s?.me.rest ? `${Math.max(1, Math.ceil((s.me.rest - now) / 1000))}초 뒤 다시 출동` : '');
 }
 function hudRun(now) {
-  const s = chase.run, w = chase.start - now; if (s) { showHearts(s.hearts); $('share').textContent = `${chase.rank || 1}등`; $('kills').textContent = `거리 ${Math.round(s.d)}`; }
-  if (chase.last) topRows(chase.last.p.map(p => ({ ...p, ...chase.roster.find(q => q.i === p.i), mine: p.i === chase.my?.i })).filter(q => q.name).sort((a, b) => b.d - a.d), q => `${q.d}`);
+  const s = chase.run, w = chase.start - now; if (s) { showHearts(s.hearts); $('share').textContent = `${chase.rank || 1}등`; $('kills').textContent = `100점 ${s.got}장`; }
+  if (chase.last) topRows(chase.last.p.map(p => ({ ...p, ...chase.roster.find(q => q.i === p.i), mine: p.i === chase.my?.i })).filter(q => q.name && s).map(q => ({ ...q, score: chase.score(q.mine ? { ...q, d: s.d, got: s.got, dodge: s.dodge, hearts: s.hearts } : q) })).sort((a, b) => b.score - a.score), q => `${q.score}`);
   say(w > 3000 ? (document.body.classList.contains('touch') ? '왼발 오른발 번갈아 타다닥!' : '← → 번갈아 타다닥!') : w > 0 ? String(Math.ceil(w / 1000)) : w > -900 ? '출동!' : s?.rest ? `${Math.max(1, Math.ceil((s.rest - now) / 1000))}초 뒤 다시 출동` : '');
 }
 function hud(now) {

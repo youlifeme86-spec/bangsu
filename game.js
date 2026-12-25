@@ -1,6 +1,6 @@
 // 땅따먹기 화면: 내 움직임은 바로 보여 주고, 땅과 하트는 방장 기기의 판정을 따른다.
-import { N, DIR, at, inside, claim, readGrid, readState } from './sim.js?v=6';
-import { CELL, COLORS, INK, LAND, dotPx, grass, mk, put, putHead, shadow, tile, trailBlock, word } from './art.js?v=6';
+import { N, DIR, at, inside, claim, readGrid, readState } from './sim.js?v=7';
+import { CELL, COLORS, INK, LAND, dotPx, grass, mk, put, putHead, shadow, tile, trailBlock, word } from './art.js?v=7';
 const SPEED = 7;
 
 export class Game {

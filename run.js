@@ -1,6 +1,6 @@
 // 타다닥런 화면. 처음에는 친구들끼리 겨루고, 마지막에 나타난 0점 대왕을 함께 쫓는다. 발 구르기와 점프는 저마다 자기 기기에서 돌보고, 기록만 방장 기기에 알린다.
-import { Run, kingAt, kingLeft, readRun, ATT_MS, WARN_MS } from './runsim.js?v=6';
-import { buffArt, COLORS, dotPx, pencil, plate, put, putLast, finish, R, runBack, shadow, sizeTo, slip, word } from './art.js?v=6';
+import { Run, runScore, kingAt, kingLeft, readRun, ATT_MS, WARN_MS } from './runsim.js?v=7';
+import { buffArt, COLORS, dotPx, pencil, plate, put, putLast, finish, R, runBack, shadow, sizeTo, slip, good, word } from './art.js?v=7';
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; };
 const FOOT = { ArrowLeft: 0, KeyA: 0, ArrowRight: 1, KeyD: 1 };
 
@@ -10,11 +10,12 @@ export class Chase {
     this.feet = [make('foot left', '왼발', '← 키', () => this.run?.step(0)), make('foot', '오른발', '→ 키', () => this.run?.step(1))]; this.leapBtn = make('leap', '점프!', '스페이스', () => this.run?.jump()); for (const b of this.feet) b.prepend(sizeTo(buffArt('speed'), 3, true)); box.append(this.feet[0], this.leapBtn, this.feet[1]); this.clear();
   }
   lit(b, on) { b.classList.toggle('on', on); }
-  clear() { this.roster = []; this.my = null; this.last = null; this.run = null; this.cam = 0; this.legs = 0; this.bits = []; this.fly = []; this.notes = []; this.pos = new Map(); this.sent = ''; this.sentAt = 0; this.kingHit = this.shake = this.throwAt = this.off = this.boom = 0; this.crash = false; this.left = 1; this.base = -1; this.come = 0; this.boss = false; }
+  clear() { this.roster = []; this.my = null; this.last = null; this.run = null; this.cam = 0; this.legs = 0; this.bits = []; this.fly = []; this.notes = []; this.pos = new Map(); this.sent = ''; this.sentAt = 0; this.yum = this.kingHit = this.shake = this.throwAt = this.off = this.boom = 0; this.crash = false; this.left = 1; this.base = -1; this.come = 0; this.boss = false; }
   reset(start, end) { this.clear(); this.start = start; this.end = end; }
   setRoster(list, qs) { this.roster = list; this.my = list.find(r => r.uid === this.net.uid); if (this.my && !this.run) this.run = new Run({ start: this.start, end: this.end, buff: this.my.buff }); }
   onState(s) { const o = readRun(s); if (this.last && o.t < this.last.t) return; const first = !this.last; this.last = o; const r = this.my && this.row(this.my.i); if (first && r && r.words > 0 && this.run && !this.run.words) this.run.load(r); }
   onGrid() {}
+  score(p) { return runScore(p, this.run.at.length, this.run.goods.length); } // 달리는 동안에도 결과와 같은 점수로 순위를 매긴다
   row(i) { return this.last?.p.find(p => p.i === i); }
   type(e, down = true) { // 글자판. 처리했으면 true
     const f = FOOT[e.code], leap = e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW'; if (f === undefined && !leap) return false; e.preventDefault(); this.lit(leap ? this.leapBtn : this.feet[f], down); if (down && !e.repeat) leap ? this.run?.jump() : this.run?.step(f); return true;
@@ -23,6 +24,7 @@ export class Chase {
   burst(x, y, cs, n = 10) { for (let k = 0; k < n; k++) { const a = Math.random() * 7, v = 40 + Math.random() * 80; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, t: .4 + Math.random() * .3, c: cs[k % cs.length] }); } }
   react(T, me, king) {
     const s = this.run; for (const [k, v] of s.ev.splice(0)) {
+      if (k === 'good') { this.yum = T; this.burst(me.x + 6, me.y - 30 - (s.air ? s.lift * (this.L.low ? 64 : 82) : 0), ['#ffd84f', '#fffaec', '#ff7d5c'], 12); this.onEvent('rn-good', v); continue; }
       if (k === 'step') { if (this.boss && s.words % 8 === 0) this.fly.push({ at: T, x: me.x + 12, y: me.y - 26 }); this.bits.push({ x: me.x - 8, y: me.y - 1, vx: -50 - Math.random() * 40, vy: -20 - Math.random() * 20, t: .3, c: '#fffaec' }); }
       if (['dodge', 'hurt', 'guard'].includes(k)) { this.boom = T + 700; this.crash = k !== 'dodge'; } if (k === 'dodge' && v > 2) this.notes.push({ t: `${v}번 연속 점프!`, at: T }); if (k === 'guard') { this.notes.push({ t: '방패가 막았다!', at: T }); this.burst(me.x, me.y - 24, ['#5cb8f7', '#ffffff'], 14); } if (k === 'hurt') { this.shake = T + 260; this.notes.push({ t: '앗! 하트 -1', at: T }); this.burst(me.x, me.y - 24, ['#ffffff', '#ff7d5c'], 14); } if (k === 'throw') this.throwAt = T; this.onEvent('rn-' + k, v);
     }
@@ -32,7 +34,7 @@ export class Chase {
   frame(dt) {
     const cv = this.cv, g = this.g, VW = cv.parentNode.clientWidth, VH = cv.parentNode.clientHeight, s = this.run; if (!VW || !s) return; const T = performance.now(), now = Math.min(this.net.now(), this.end - 1); s.tick(now); const L = this.layout(VW, VH), { D, W, H, foot, y0, deep } = L;
     const at = kingAt(this.start, this.end), boss = now >= at; if (boss && !this.boss) { this.boss = true; this.base = s.d; this.come = T; this.onEvent('rn-king'); }
-    const rows = this.roster.map(q => { const p = this.last?.p.find(p => p.i === q.i) || { i: q.i, d: 0, b: -1 }; return q.i === this.my.i ? { ...q, ...p, d: Math.max(p.d, s.d), b: boss ? (p.b >= 0 ? p.b : Math.round(this.base)) : -1 } : { ...q, ...p }; }), rank = [...rows].sort((a, b) => b.d - a.d); this.rank = 1 + rows.filter(q => q.d > Math.max(s.d, rows.find(p => p.i === this.my.i).d)).length; this.left = boss ? kingLeft(rows.filter(q => !q.bot), this.end - this.start) : 1; const down = this.left <= 0; if (down && !s.fever) { s.fever = true; s.paper = null; this.notes.push({ t: '대왕이 지쳤다!', at: T }); this.onEvent('rn-down'); this.shake = T + 400; }
+    const rows = this.roster.map(q => { const p = this.last?.p.find(p => p.i === q.i) || { i: q.i, d: 0, b: -1 }; return q.i === this.my.i ? { ...q, ...p, d: Math.max(p.d, s.d), got: s.got, dodge: s.dodge, hearts: s.hearts, b: boss ? (p.b >= 0 ? p.b : Math.round(this.base)) : -1 } : { ...q, ...p }; }), rank = rows.map(q => ({ ...q, score: this.score(q) })).sort((a, b) => b.score - a.score || b.d - a.d); this.rank = 1 + rank.filter(q => q.score > rank.find(p => p.i === this.my.i).score).length; this.left = boss ? kingLeft(rows.filter(q => !q.bot), this.end - this.start) : 1; const down = this.left <= 0; if (down && !s.fever) { s.fever = true; s.paper = null; this.notes.push({ t: '대왕이 지쳤다!', at: T }); this.onEvent('rn-down'); this.shake = T + 400; }
     const rec = s.save(); if (rec !== this.sent && T - this.sentAt > 250) { this.sent = rec; this.sentAt = T; this.send(rec); } this.leapBtn.classList.toggle('now', !!s.paper && s.paper.until - now < 720 && !s.air);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cv.style.width = W * D + 'px'; cv.style.height = H * D + 'px'; } g.imageSmoothingEnabled = false;
     const wait = now < this.start, still = s.rest || s.stun > now; const pace = wait || still ? 0 : s.v; this.cam += dt * (wait ? 0 : 14 + pace * 230); this.legs += dt * (wait ? 0 : 3 + pace * 13); for (const [k, b] of this.feet.entries()) b.classList.toggle('next', !wait && s.foot !== k); runBack(g, W, H, y0, this.cam, boss ? 1 : 0);
@@ -47,13 +49,15 @@ export class Chase {
     const p = s.paper, FLY = ATT_MS - WARN_MS, x0 = boss ? king.x - 34 : W + 12, y9 = boss ? king.y : me.y, roll = at => { const u = (now - at + FLY) / FLY, x = x0 + (me.x - x0) * u, y = y9 + (me.y - y9) * Math.min(1, u * 1.5); shadow(g, x, y, 7); slip(g, x, y - 1, T); }; // 대왕이 번쩍 들어 보이거나 오른쪽 끝에 느낌표가 뜬 뒤 한 빠르기로 굴러와 그대로 지나간다
     { const left = this.end - now; if (left < 2600) finish(g, me.x + 6 + Math.max(0, left - 250) / 1000 * W * .32, y0 + 4, foot + 6); } // 끝나는 순간 결승선을 지난다
     if (p) { this.off = p.until; if (now < p.until - FLY) { if (boss) slip(g, king.x + 20, king.y - 56, 0); if (beat % 2) word(g, '!', boss ? king.x - 6 : W - 14, boss ? king.y - 84 : me.y - 14, boss ? 'L' : 'E', true); } else roll(p.until); } else if (this.off && now - this.off < 700 && !this.crash) roll(this.off);
+    for (let j = s.gi; j < s.goods.length; j++) { const q = s.goods[j], u = (now - this.start - q.at + FLY) / FLY; if (u < 0) break; good(g, W + 12 + (me.x - W - 12) * u, me.y - (q.up ? (L.low ? 58 : 66) : 14) + Math.sin(T / 130 + j) * 2, q.up ? 0 : me.y); } // 100점 시험지
+    if (this.yum && T - this.yum < 600) word(g, '100점!', me.x + 30, me.y - 70 - (T - this.yum) / 30, 'L', true);
     if (this.boom > T) word(g, this.crash ? '쿵!' : '폴짝!', me.x + 4, me.y - (this.crash ? 62 : 112) - (this.boom - T) / 60, this.crash ? 'E' : 'L', true); if (this.crash && this.boom - T > 550) { g.globalAlpha = .28; g.fillStyle = '#d2452f'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     for (const q of this.fly) { const u = (T - q.at) / 330; pencil(g, q.x + (king.x - 14 - q.x) * u, q.y + (king.y - 34 - q.y) * u - Math.sin(u * Math.PI) * 16); } for (const b of this.bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; R(g, b.x, b.y, 3, 3, b.c); } this.bits = this.bits.filter(b => b.t > 0);
     this.notes = this.notes.filter(q => T - q.at < 1000); this.notes.slice(-2).forEach((q, j, a) => plate(g, q.t, Math.max(56, me.x), me.y - 58 - (a.length - 1 - j) * 16));
     g.restore();
     { const x = me.x - 20, y = me.y + 6; R(g, x - 1, y, 42, 6, 'k'); R(g, x, y + 1, 40, 4, 'U'); R(g, x, y + 1, 40 * s.v, 4, s.v > .75 ? 'E' : 'L'); } // 발밑의 빠르기 막대
     const w = Math.min(170, W * (L.low ? .23 : .5)), bx = Math.round(W * (L.low ? .73 : .5)), by = L.barY; if (boss) { R(g, bx - w / 2 - 1, by, w + 2, 9, 'k'); R(g, bx - w / 2, by + 1, w, 7, 'U'); R(g, bx - w / 2, by + 1, w * this.left, 7, 'r'); R(g, bx - w / 2, by + 1, w * this.left, 2, 'E'); plate(g, down ? '0점 대왕이 지쳤다!' : '0점 대왕', bx, by - 9); } else { // 달리기 줄: 앞선 친구가 어디쯤인지 색으로 보여 준다
-      const u = Math.max(0, Math.min(1, (now - this.start) / (this.end - this.start))), top = Math.max(1, rank[0].d), X = q => Math.round(bx - w / 2 + (w - 6) * u * q.d / top); R(g, bx - w / 2 - 1, by + 1, w + 2, 6, 'k'); R(g, bx - w / 2, by + 2, w, 4, 'U'); for (let k = 0; k < 8; k++) R(g, bx + w / 2 + (k % 2) * 4, by - 9 + (k >> 1) * 4, 4, 4, (k + (k >> 1)) % 2 ? 'k' : 'w'); R(g, bx + w / 2 - 1, by - 10, 1, 18, 'k'); for (const q of [...rank].reverse()) if (q.i !== this.my.i) { R(g, X(q) - 1, by - 1, 8, 10, 'k'); R(g, X(q), by, 6, 8, COLORS[(q.i - 1) % 12]); } const mx = X(rows.find(q => q.i === this.my.i)); R(g, mx - 3, by - 3, 12, 14, 'k'); R(g, mx - 2, by - 2, 10, 12, 'w'); R(g, mx, by, 6, 8, COLORS[(this.my.i - 1) % 12]); word(g, '나', mx + 3, by - 10, 'L', true);
+      const u = Math.max(0, Math.min(1, (now - this.start) / (this.end - this.start))), top = Math.max(1, ...rows.map(q => q.d)), X = q => Math.round(bx - w / 2 + (w - 6) * u * q.d / top); R(g, bx - w / 2 - 1, by + 1, w + 2, 6, 'k'); R(g, bx - w / 2, by + 2, w, 4, 'U'); for (let k = 0; k < 8; k++) R(g, bx + w / 2 + (k % 2) * 4, by - 9 + (k >> 1) * 4, 4, 4, (k + (k >> 1)) % 2 ? 'k' : 'w'); R(g, bx + w / 2 - 1, by - 10, 1, 18, 'k'); for (const q of [...rank].reverse()) if (q.i !== this.my.i) { R(g, X(q) - 1, by - 1, 8, 10, 'k'); R(g, X(q), by, 6, 8, COLORS[(q.i - 1) % 12]); } const mx = X(rows.find(q => q.i === this.my.i)); R(g, mx - 3, by - 3, 12, 14, 'k'); R(g, mx - 2, by - 2, 10, 12, 'w'); R(g, mx, by, 6, 8, COLORS[(this.my.i - 1) % 12]); word(g, '나', mx + 3, by - 10, 'L', true);
     }
   }
 }
